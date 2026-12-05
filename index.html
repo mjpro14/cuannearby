@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>CuanNearby License Admin</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1020;--panel:#141c31;--line:#293653;--muted:#9ba9c4;--text:#f4f7ff;--accent:#6d8cff;--danger:#ef6678;--ok:#43c99a}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#172342 0,#0b1020 55%);font:15px system-ui,Arial;color:var(--text);min-height:100vh}
+    .wrap{max-width:1050px;margin:auto;padding:28px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:24px}
+    .brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#7794ff,#7055d9);display:grid;place-items:center;font-weight:900}
+    h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:13px;margin-top:3px}
+    .panel{background:rgba(20,28,49,.94);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 50px #0003}
+    .login{max-width:430px;margin:8vh auto}.hidden{display:none!important}
+    label{display:block;color:#c3cde0;font-size:13px;margin:14px 0 7px}
+    input,select{width:100%;background:#0c1427;border:1px solid #344361;color:var(--text);border-radius:10px;padding:12px 13px;font:inherit;outline:none}
+    input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6d8cff22}
+    button{border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:white;font-weight:700;font:inherit;cursor:pointer}
+    button:disabled{opacity:.55;cursor:wait}.secondary{background:#273653}.danger{background:#542a3a;color:#ffb8c1}
+    .full{width:100%;margin-top:18px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+    .stat{background:#0d162a;border:1px solid var(--line);border-radius:13px;padding:16px}.stat small{color:var(--muted)}
+    .num{font-size:27px;font-weight:800;margin-top:5px}.grid{display:grid;grid-template-columns:350px 1fr;gap:16px}
+    .section-title{font-size:16px;font-weight:750;margin:0 0 12px}.toolbar{display:flex;gap:9px;align-items:center;margin:10px 0 12px}
+    .toolbar input{flex:1}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:460px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}
+    th{color:var(--muted);font-weight:600}.serial{font-family:ui-monospace,monospace;overflow-wrap:anywhere}.empty{text-align:center;color:var(--muted);padding:28px}
+    .notice{padding:11px 13px;border-radius:10px;margin:12px 0;font-size:13px;display:none}.notice.show{display:block}.notice.error{background:#472431;color:#ffc0c8}.notice.ok{background:#153c34;color:#a9f4d9}
+    .hint{font-size:12px;color:var(--muted);line-height:1.5}.top-actions{display:flex;gap:8px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:18px 12px}.panel{padding:16px}.top{align-items:flex-start}.stats{gap:9px}.stat{padding:13px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section id="loginView" class="panel login">
+      <div class="brand"><div class="logo">CN</div><div><h1>CuanNearby Admin</h1><div class="sub">License management portal</div></div></div>
+      <div id="loginNotice" class="notice"></div>
+      <form id="loginForm">
+        <label for="password">Admin password</label>
+        <input id="password" type="password" autocomplete="current-password" required placeholder="Enter admin password">
+        <button class="full" id="loginBtn">Sign in</button>
+      </form>
+      <p class="hint">Access is protected by a server-side password. Do not share your admin credentials.</p>
+    </section>
+
+    <section id="appView" class="hidden">
+      <header class="top">
+        <div class="brand"><div class="logo">CN</div><div><h1>CuanNearby License Admin</h1><div class="sub">Manage authorized device serials</div></div></div>
+        <div class="top-actions"><button class="secondary" id="refreshBtn">Refresh</button><button class="danger" id="logoutBtn">Logout</button></div>
+      </header>
+      <div id="appNotice" class="notice"></div>
+      <div class="stats">
+        <div class="stat"><small>Registered devices</small><div class="num" id="totalCount">0</div></div>
+        <div class="stat"><small>Services</small><div class="num" id="serviceCount">0</div></div>
+      </div>
+      <div class="grid">
+        <section class="panel">
+          <h2 class="section-title">Register device</h2>
+          <form id="addForm">
+            <label for="service">Service name</label>
+            <input id="service" maxlength="60" required value="CuanNearby" placeholder="e.g. CuanNearby">
+            <label for="serial">Device serial / Android ID</label>
+            <input id="serial" maxlength="180" required autocomplete="off" placeholder="Enter device serial">
+            <button class="full" id="addBtn">+ Register device</button>
+          </form>
+          <p class="hint">The service and serial are saved as one record in your private GitHub licenses.txt file.</p>
+        </section>
+        <section class="panel">
+          <h2 class="section-title">Registered devices</h2>
+          <div class="toolbar"><input id="search" placeholder="Search service or serial..."><span class="hint" id="shownCount"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>Service</th><th>Device serial</th><th>Action</th></tr></thead><tbody id="deviceRows"><tr><td colspan="3" class="empty">Loading records...</td></tr></tbody></table></div>
+        </section>
+      </div>
+    </section>
+  </main>
+<script>
+const $ = id => document.getElementById(id);
+let records = [];
+function notice(id, message, type='ok') {
+  const el=$(id); el.textContent=message; el.className='notice show '+type;
+  clearTimeout(el._timer); el._timer=setTimeout(()=>el.className='notice',5000);
+}
+async function api(url, options={}) {
+  const res=await fetch(url,{credentials:'same-origin',...options,headers:{'Content-Type':'application/json',...(options.headers||{})}});
+  const data=await res.json().catch(()=>({error:'Unexpected server response'}));
+  if(!res.ok) throw new Error(data.error||'Request failed');
+  return data;
+}
+function showApp(){ $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); loadRecords(); }
+function showLogin(){ $('appView').classList.add('hidden'); $('loginView').classList.remove('hidden'); }
+function render() {
+  const q=$('search').value.trim().toLowerCase();
+  const list=records.filter(r=>r.service.toLowerCase().includes(q)||r.serial.toLowerCase().includes(q));
+  $('totalCount').textContent=records.length;
+  $('serviceCount').textContent=new Set(records.map(r=>r.service)).size;
+  $('shownCount').textContent=list.length+' shown';
+  const body=$('deviceRows'); body.innerHTML='';
+  if(!list.length){body.innerHTML='<tr><td colspan="3" class="empty">No matching devices found.</td></tr>';return;}
+  for(const r of list){
+    const tr=document.createElement('tr');
+    const s=document.createElement('td'); s.textContent=r.service;
+    const d=document.createElement('td'); d.className='serial'; d.textContent=r.serial;
+    const a=document.createElement('td'); const b=document.createElement('button'); b.className='danger'; b.textContent='Delete';
+    b.addEventListener('click',()=>removeRecord(r)); a.appendChild(b);
+    tr.append(s,d,a); body.appendChild(tr);
+  }
+}
+async function loadRecords(){
+  try{const data=await api('/api/licenses');records=data.records||[];render();}
+  catch(e){notice('appNotice',e.message,'error');if(e.message.toLowerCase().includes('unauthorized'))showLogin();}
+}
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); $('loginBtn').disabled=true;
+  try{await api('/api/login',{method:'POST',body:JSON.stringify({password:$('password').value})});$('password').value='';showApp();}
+  catch(err){notice('loginNotice',err.message,'error');}
+  finally{$('loginBtn').disabled=false;}
+});
+$('addForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('addBtn').disabled=true;
+  try{
+    const service=$('service').value.trim(),serial=$('serial').value.trim();
+    await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'add',service,serial})});
+    $('serial').value='';notice('appNotice','Device registered and saved to GitHub.');await loadRecords();
+  }catch(err){notice('appNotice',err.message,'error');}
+  finally{$('addBtn').disabled=false;}
+});
+async function removeRecord(r){
+  if(!confirm('Delete this device serial for '+r.service+'?'))return;
+  try{await api('/api/licenses',{method:'POST',body:JSON.stringify({action:'delete',service:r.service,serial:r.serial})});notice('appNotice','Device deleted from GitHub.');await loadRecords();}
+  catch(err){notice('appNotice',err.message,'error');}
+}
+$('search').addEventListener('input',render);
+$('refreshBtn').addEventListener('click',loadRecords);
+$('logoutBtn').addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'});}catch(e){}showLogin();});
+(async()=>{try{await api('/api/licenses');showApp();}catch(e){showLogin();}})();
+</script>
+</body>
+</html>
